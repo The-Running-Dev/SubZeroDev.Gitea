@@ -60,7 +60,7 @@ services:
     networks:
       backend: {}
       runner_net: {}
-      proxy:
+      edge:
         aliases: [gitea-web]
     depends_on:
       db: {condition: service_healthy}
@@ -119,9 +119,9 @@ networks:
   backend:
     internal: true
   runner_net: {}
-  proxy:
-    external: true
-    name: ${PROXY_NETWORK:-proxy-net}
+  # Compose owns this network and names it after the project (`gitea_edge` on the VPS). Gitea (alias `gitea-web`)
+  # and the tunnel connector in compose.tunnel.yaml share it. Not internal: the connector has to reach Cloudflare.
+  edge: {}
 volumes:
   postgres_data: {}
   gitea_data: {}
