@@ -1,5 +1,6 @@
 # Adopts Gitea and its runner into OpenTofu through modules/app of SubZeroDev.Infra: a Cloudflare tunnel and the
-# `git` DNS record, and a Portainer Git stack for the compose files in this repository. The images are pinned by
+# `git` DNS record, a Cloudflare Access login in front of it, and a Portainer Git stack for the compose files in this
+# repository. The images are pinned by
 # digest in docker-compose.yml, so no GitHub deploy settings are created. Run through deploy/tofu.ps1; see
 # deploy/README.md.
 terraform {
@@ -60,13 +61,22 @@ provider "portainer" {
 }
 
 module "app" {
-  source = "git::https://github.com/The-Running-Dev/SubZeroDev.Infra.git//modules/app?ref=v2.1.0"
+  source = "git::https://github.com/The-Running-Dev/SubZeroDev.Infra.git//modules/app?ref=v2.8.0"
 
   name          = "gitea" # The compose project of the running containers; it names the volumes
   repository    = "The-Running-Dev/SubZeroDev.Gitea"
   compose_files = ["docker-compose.yml", "compose.tunnel.yaml"]
 
   routes = { git = "http://gitea-web:3000" } # git.subzerodev.com
+
+  # A Cloudflare Access login, like the other admin hostnames. The runner reaches Gitea through this hostname
+  # (GITEA_INSTANCE_URL), so its protocol path stays open; Gitea still checks the runner's own token there. Who is
+  # let in comes from the private var-file.
+  access = {
+    emails     = var.access_emails
+    policy_ids = var.access_policy_ids
+    open_paths = ["/api/actions"]
+  }
 
   # Names and values come from the private var-file that tofu.ps1 loads (scripts/export-stack-env.ps1 in the
   # SubZeroDev.Infra repository), so they stay exactly as they are in the running stack.

@@ -25,6 +25,18 @@ variable "cf_access_client_secret" {
   sensitive = true
 }
 
+variable "access_emails" {
+  description = "People let through the Cloudflare Access login (private var-file). With access_policy_ids, at least one is needed."
+  type        = list(string)
+  default     = []
+}
+
+variable "access_policy_ids" {
+  description = "Existing reusable Cloudflare Access policies to attach as well (private var-file)."
+  type        = list(string)
+  default     = []
+}
+
 variable "env" {
   description = "Plain stack values read from the running stack (private var-file)."
   type        = map(string)
