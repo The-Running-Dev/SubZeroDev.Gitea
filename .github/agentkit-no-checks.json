@@ -1,0 +1,4 @@
+{
+  "checks": "none",
+  "reason": "Compose and OpenTofu files only; changes are checked by a tofu plan the owner approves before any apply."
+}
